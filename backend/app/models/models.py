@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Date, Numeric, ForeignKey, Text, Boolean
+from sqlalchemy import Column, Integer, String, DateTime, Date, Numeric, ForeignKey, Text, Boolean, JSON
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.core.database import Base
@@ -102,6 +102,7 @@ class DailyCare(Base):
     poop_status = Column(String(20))
     mood = Column(String(20))
     photo_url = Column(String(255))
+    abnormal_tags = Column(JSON, default=[])
     note = Column(Text)
     created_at = Column(DateTime, default=datetime.now)
     boarding = relationship('Boarding', back_populates='daily_cares')

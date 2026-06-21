@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import List, Optional
 from datetime import date, datetime
 from app.core.database import get_db
-from app.models.models import Boarding, Pet, Kennel
+from app.models.models import Boarding, Pet, Kennel, DailyCare
 from app.schemas.schemas import BoardingOut, BoardingCreate
 from app.routers.auth import get_current_user
 
@@ -11,10 +11,18 @@ router = APIRouter()
 
 @router.get("", response_model=List[BoardingOut])
 def list_boardings(status: Optional[str] = None, pet_id: Optional[int] = None, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    q = db.query(Boarding)
+    q = db.query(Boarding).options(joinedload(Boarding.pet), joinedload(Boarding.kennel), joinedload(Boarding.daily_cares))
     if status: q = q.filter(Boarding.status == status)
     if pet_id: q = q.filter(Boarding.pet_id == pet_id)
-    return q.order_by(Boarding.check_in.desc()).all()
+    boardings = q.order_by(Boarding.check_in.desc()).all()
+    result = []
+    for b in boardings:
+        out = BoardingOut.model_validate(b)
+        out.has_abnormal_care = any(
+            (c.abnormal_tags and len(c.abnormal_tags) > 0) for c in b.daily_cares
+        )
+        result.append(out)
+    return result
 
 @router.post("", response_model=BoardingOut)
 def create_boarding(data: BoardingCreate, db: Session = Depends(get_db), current_user=Depends(get_current_user)):

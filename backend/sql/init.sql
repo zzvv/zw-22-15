@@ -92,6 +92,7 @@ CREATE TABLE IF NOT EXISTS daily_cares (
   poop_status VARCHAR(20),
   mood VARCHAR(20),
   photo_url VARCHAR(255),
+  abnormal_tags JSON,
   note TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (boarding_id) REFERENCES boardings(id)

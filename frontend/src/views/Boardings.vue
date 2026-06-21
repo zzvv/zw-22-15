@@ -7,7 +7,7 @@
         <el-option label="已退房" value="checked_out" />
       </el-select>
     </div>
-    <el-table :data="filteredList" size="small" border>
+    <el-table :data="filteredList" size="small" border :row-class-name="rowClassName">
       <el-table-column prop="pet.name" label="宠物" width="100" />
       <el-table-column prop="pet.owner.name" label="主人" width="100" />
       <el-table-column prop="kennel.code" label="笼位" width="100" />
@@ -22,6 +22,12 @@
       <el-table-column prop="status" label="状态" width="90">
         <template #default="{ row }">
           <el-tag :type="row.status === 'checked_in' ? 'success' : 'info'" size="small">{{ row.status === 'checked_in' ? '入住中' : '已退房' }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="护理异常" width="100" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="row.has_abnormal_care" type="danger" size="small" effect="dark">有异常</el-tag>
+          <span v-else style="color: #c0c4cc;">-</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="180">
@@ -90,6 +96,10 @@ function fmtDate(d) {
   if (!d) return '-'
   return d.split('T').join(' ')
 }
+function rowClassName({ row }) {
+  if (row.has_abnormal_care) return 'abnormal-row'
+  return ''
+}
 
 async function load() {
   list.value = await listBoardings()
@@ -125,4 +135,12 @@ onMounted(load)
 
 <style scoped>
 .toolbar { margin-bottom: 12px; }
+
+:deep(.abnormal-row) {
+  background-color: #fef0f0 !important;
+}
+
+:deep(.abnormal-row:hover > td) {
+  background-color: #fde2e2 !important;
+}
 </style>

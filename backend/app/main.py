@@ -1,9 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.core.database import engine, Base
-from app.routers import auth, users, customers, pets, health_records, kennels, boardings, daily_cares, staff, training_courses, training_orders, training_sessions, products, sale_orders, dashboard
+from app.routers import auth, users, customers, pets, health_records, kennels, boardings, daily_cares, staff, training_courses, training_orders, training_sessions, products, sale_orders, dashboard, upload
+import os
 
 Base.metadata.create_all(bind=engine)
+
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'uploads')
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = FastAPI(title="宠物寄养训练中心 CRM", version="1.0.0")
 
@@ -30,6 +35,8 @@ app.include_router(training_sessions.router, prefix="/api/training-sessions", ta
 app.include_router(products.router, prefix="/api/products", tags=["商品"])
 app.include_router(sale_orders.router, prefix="/api/sale-orders", tags=["销售订单"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["看板"])
+app.include_router(upload.router, prefix="/api/upload", tags=["文件上传"])
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 @app.get("/")
 def root():

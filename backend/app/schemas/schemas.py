@@ -138,6 +138,8 @@ class BoardingOut(BaseModel):
     created_at: datetime
     pet: Optional[PetOut] = None
     kennel: Optional[KennelOut] = None
+    has_abnormal_care: bool = False
+    daily_cares: Optional[List[DailyCareOut]] = None
     class Config:
         from_attributes = True
 
@@ -157,6 +159,7 @@ class DailyCareOut(BaseModel):
     poop_status: Optional[str] = None
     mood: Optional[str] = None
     photo_url: Optional[str] = None
+    abnormal_tags: Optional[List[str]] = []
     note: Optional[str] = None
     created_at: datetime
     class Config:
@@ -169,6 +172,7 @@ class DailyCareCreate(BaseModel):
     poop_status: Optional[str] = None
     mood: Optional[str] = None
     photo_url: Optional[str] = None
+    abnormal_tags: Optional[List[str]] = []
     note: Optional[str] = None
 
 class TrainingCourseOut(BaseModel):
